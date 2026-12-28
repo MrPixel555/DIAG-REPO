@@ -1,6 +1,6 @@
 [package]
 name = "rdpmulti-diagnostics"
-version = "0.1.1"
+version = "0.1.2"
 edition = "2021"
 rust-version = "1.82"
 description = "Read-only PE RSDS and MSF PDB identity diagnostics for Windows"

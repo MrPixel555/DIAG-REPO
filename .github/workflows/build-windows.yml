@@ -48,16 +48,48 @@ jobs:
         env:
           SHORT_SHA: ${{ github.sha }}
         run: |
+          $ErrorActionPreference = 'Stop'
+          Set-StrictMode -Version Latest
+
           $name = "rdpmulti-diagnostics-win-x64-$($env:SHORT_SHA.Substring(0, 12))"
-          New-Item -ItemType Directory -Force -Path "dist/$name" | Out-Null
-          Copy-Item "target/x86_64-pc-windows-msvc/release/rdpmulti-diagnostics.exe" "dist/$name/"
-          Copy-Item README.md LICENSE "dist/$name/"
-          $zip = "dist/$name.zip"
-          Compress-Archive -Path "dist/$name/*" -DestinationPath $zip
-          $exe = "dist/$name/rdpmulti-diagnostics.exe"
-          $exeHash = (Get-FileHash $exe -Algorithm SHA256).Hash.ToLower()
-          $zipHash = (Get-FileHash $zip -Algorithm SHA256).Hash.ToLower()
-          @("$exeHash  rdpmulti-diagnostics.exe", "$zipHash  $name.zip") | Set-Content "dist/SHA256SUMS.txt" -Encoding ascii
+          $packageDir = Join-Path 'dist' $name
+          $exeSource = 'target/x86_64-pc-windows-msvc/release/rdpmulti-diagnostics.exe'
+
+          if (-not (Test-Path -LiteralPath $exeSource -PathType Leaf)) {
+            throw "Release executable was not found: $exeSource"
+          }
+          foreach ($requiredFile in @('README.md', 'LICENSE')) {
+            if (-not (Test-Path -LiteralPath $requiredFile -PathType Leaf)) {
+              throw "Required package file was not found: $requiredFile"
+            }
+          }
+
+          New-Item -ItemType Directory -Force -Path $packageDir | Out-Null
+          Copy-Item -LiteralPath $exeSource -Destination $packageDir
+          Copy-Item -LiteralPath 'README.md' -Destination $packageDir
+          Copy-Item -LiteralPath 'LICENSE' -Destination $packageDir
+
+          $zip = Join-Path 'dist' "$name.zip"
+          if (Test-Path -LiteralPath $zip) {
+            Remove-Item -LiteralPath $zip -Force
+          }
+          Compress-Archive -Path (Join-Path $packageDir '*') -DestinationPath $zip -CompressionLevel Optimal
+
+          if (-not (Test-Path -LiteralPath $zip -PathType Leaf)) {
+            throw "Artifact ZIP was not created: $zip"
+          }
+          if ((Get-Item -LiteralPath $zip).Length -le 0) {
+            throw "Artifact ZIP is empty: $zip"
+          }
+
+          $exe = Join-Path $packageDir 'rdpmulti-diagnostics.exe'
+          $exeHash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          $zipHash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+          @("$exeHash  rdpmulti-diagnostics.exe", "$zipHash  $name.zip") |
+            Set-Content -LiteralPath 'dist/SHA256SUMS.txt' -Encoding ascii
+
+          Write-Host "Created package: $zip"
+          Write-Host "Created checksum manifest: dist/SHA256SUMS.txt"
 
       - name: Upload artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
