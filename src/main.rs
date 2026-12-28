@@ -5,7 +5,6 @@ use std::fmt::Write as FmtWrite;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 const MSF7_MAGIC: &[u8; 32] = b"Microsoft C/C++ MSF 7.00\r\n\x1aDS\0\0\0";
 const MAX_DIRECTORY_BYTES: usize = 256 * 1024 * 1024;
@@ -147,7 +146,7 @@ fn parse_pe_codeview(bytes: &[u8]) -> Result<CodeViewInfo, String> {
         let data_size = u32_at(bytes, entry + 16)? as usize;
         let data_rva = u32_at(bytes, entry + 20)?;
         let data_pointer = u32_at(bytes, entry + 24)? as usize;
-        if data_size < 24 || data_size > 1024 * 1024 {
+        if !(24..=1024 * 1024).contains(&data_size) {
             continue;
         }
 
@@ -227,7 +226,7 @@ fn parse_pdb_msf(bytes: &[u8]) -> Result<PdbInfo, String> {
     directory.truncate(directory_bytes);
 
     let stream_count = u32_at(&directory, 0)? as usize;
-    if stream_count < 2 || stream_count > MAX_STREAMS {
+    if !(2..=MAX_STREAMS).contains(&stream_count) {
         return Err(format!("invalid PDB stream count: {stream_count}"));
     }
     let sizes_bytes = stream_count.checked_mul(4).ok_or("stream-size table overflow")?;

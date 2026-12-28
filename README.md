@@ -1,4 +1,4 @@
-# rdpmulti-diagnostics 0.1.0
+# rdpmulti-diagnostics 0.1.1
 
 A read-only Windows diagnostic utility that compares the CodeView RSDS identity embedded in a PE image with the identity stored in a PDB MSF 7.00 file.
 
