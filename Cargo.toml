@@ -1,0 +1,18 @@
+[package]
+name = "rdpmulti-diagnostics"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.82"
+description = "Read-only PE RSDS and MSF PDB identity diagnostics for Windows"
+license = "MIT"
+
+[[bin]]
+name = "rdpmulti-diagnostics"
+path = "src/main.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

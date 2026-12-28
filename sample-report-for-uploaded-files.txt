@@ -1,0 +1,17 @@
+rdpmulti read-only diagnostics
+No Windows system settings or protected system files are modified; only this report is written.
+DLL: termsrv.dll
+Architecture: x64 (machine 0x8664)
+RSDS PDB name: termsrv.pdb
+RSDS GUID: 3F6A72F9-86C1-BDC4-CF4D-8DBF834FDABD
+RSDS Age: 1
+PDB: termsrv.pdb
+PDB Version: 20000404
+PDB Signature: 2060090178
+PDB GUID: 3F6A72F9-86C1-BDC4-CF4D-8DBF834FDABD
+PDB Age: 2
+Filename match: true
+GUID match: true
+Age match: false
+RESULT: MISMATCH
+Do not use this PDB for symbol analysis of this DLL.
